@@ -1,16 +1,22 @@
-#Asos.Product.IncidentManagement.Tools
+# Asos.Product.IncidentManagement.Tools
 
-Description:
+## Description:
 A small set of CLI tools to pull Product information from various sources and output to file/console.
 
-Tools include:
-pim-option-status-checker.ps1 - Given a line separated list of optionIds (stored in .\inputs\optionids.txt), pull out the PIM API Response status, Product Id, ProductStatus, PublishStatus, DateOnStore
-pim-product-status-checker.ps1 - Given a line separated list of productsIds (stored in .\inputs\productids.txt), pull out the PIM API Response status, Option Id, ProductStatus, PublishStatus, DateOnStore 
-pim-sku-status-checker.ps1 - Given a line separated list of skuIds (stored in .\inputs\skuids.txt), pull out the PIM API Response status, Product Id, ProductStatus, PublishStatus, DateOnStore
-product-status-checker.ps1 - Given a line separated list of productIds (stored in .\inputs\productids.txt), pull out the Catalogue API ProductId, StatusCode, Additional (Error) Information
-wimp-option-status-checker.ps1 - Given a line separated list of optionIds (stored in .\inputs\optionids-wimp.txt), pull out the WIMP API response details in report format
-wimp-product-status-checker.ps1 - Given a line separated list of productIds (stored in .\inputs\productids-wimp.txt), pull out the WIMP API response details in report format
+## Tools include:
+*pim-option-status-checker.ps1* - Given a line separated list of optionIds (stored in .\inputs\optionids.txt), pull out the PIM API Response status, Product Id, ProductStatus, PublishStatus, DateOnStore
 
-How to run:
+*pim-product-status-checker.ps1* - Given a line separated list of productsIds (stored in .\inputs\productids.txt), pull out the PIM API Response status, Option Id, ProductStatus, PublishStatus, DateOnStore
+
+*pim-sku-status-checker.ps1* - Given a line separated list of skuIds (stored in .\inputs\skuids.txt), pull out the PIM API Response status, Product Id, ProductStatus, PublishStatus, DateOnStore
+
+*product-status-checker.ps1* - Given a line separated list of productIds (stored in .\inputs\productids.txt), pull out the Catalogue API ProductId, StatusCode, Additional (Error) Information
+
+*wimp-option-status-checker.ps1* - Given a line separated list of optionIds (stored in .\inputs\optionids-wimp.txt), pull out the WIMP API response details in report format
+
+*wimp-product-status-checker.ps1* - Given a line separated list of productIds (stored in .\inputs\productids-wimp.txt), pull out the WIMP API response details in report format
+
+
+## How to run:
 1) Make sure your source input file has the necessary data, separating each item by a new line
 2) For each script open the file and update the $secret = "" value (this can be taken from kv-pdt-devops-prod -> wimp-authorization-secret - Restricted to Product Platform members)
