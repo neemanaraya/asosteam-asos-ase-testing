@@ -22,8 +22,8 @@ function Get-Wimp-Authorization-Token() {
 }
 
 function Write-FileHeader(){
-    #Write-Host "ProductId,WimpStatusCode,ProductId,WimpProductStatus,Store,Translations available?,Has prices?,Has stock?,Has sizing information?,Is Store restricted?"
-    Write-Output "ProductId,WimpStatusCode,ProductId,WimpProductStatus,Store,Translations available?,Has prices?,Has stock?,Has sizing information?,Is Store restricted?" | Out-File -filepath ($outFileName) -append
+    #Write-Host "ProductId,WimpStatusCode,ProductId,WimpProductStatus,Store,Translations available?,Has prices?,Has stock?,Has sizing information?,Is Store restricted?,OnQuery (PIM),OnQuery (CAT),ATS Date,Date on Store (PIM),Date on Store (CAT)"
+    Write-Output "ProductId,WimpStatusCode,ProductId,WimpProductStatus,Store,Translations available?,Has prices?,Has stock?,Has sizing information?,Is Store restricted?,OnQuery (PIM),OnQuery (CAT),ATS Date,Date on Store (PIM),Date on Store (CAT)" | Out-File -filepath ($outFileName) -append
 }
 
 function Write-WimpProduct-Information() {
@@ -40,12 +40,13 @@ function Write-WimpProduct-Information() {
         $wimpResponseStatusCode = $wimpResponse.StatusCode
         $productId = $null
         $productStatus = $null
-        $publishStatus = $null
-        $dateOnStore = $null
+        $dateOnStorePim = $null
+        $storeData = $null
         if ($wimpResponseStatusCode -eq "200") {
             $wimpBody = ($wimpResponse | ConvertFrom-Json)
             $productId = $wimpBody.psobject.properties.Where({$_.name -eq "productId"}).value
             $productStatus = $wimpBody.psobject.properties.Where({$_.name -eq "productStatus"}).value
+            $dateOnStorePim = $optionsBody.psobject.properties.Where({$_.name -eq "productManagementDateOnStore"}).value
             $storeData = $wimpBody.psobject.properties.Where({$_.name -eq "productStoreData"}).value
             foreach ($store in $storeData) {
                 $storeId = $store.store
@@ -54,12 +55,16 @@ function Write-WimpProduct-Information() {
                 $hasStock = $store.stock
                 $hasSizeInfo = $store.size
                 $isStoreRestricted = $store.restriction
-                #Write-Host $productId","$wimpResponseStatusCode","$productId","$productStatus","$storeId","$hasTranslations","$hasPrices","$hasStock","$hasSizeInfo","$isStoreRestricted
-                Write-Output $productId","$wimpResponseStatusCode","$productId","$productStatus","$storeId","""$hasTranslations""","$hasPrices","$hasStock","$hasSizeInfo","$isStoreRestricted | Out-File -filepath ($outFileName) -append
+                $isOnQueryPim = $store.productManagementIsOnQueryStatus
+                $isOnQueryCatalogue = $store.productCatalogueIsOnQueryStatus
+                $atsDate = $store.productManagementAvailableToSellDate
+                $dateOnStoreCatalogue = $store.catalogueDateOnStore
+                #Write-Host $productId","$wimpResponseStatusCode","$productId","$productStatus","$storeId","$hasTranslations","$hasPrices","$hasStock","$hasSizeInfo","$isStoreRestricted","$isOnQueryPim","$isOnQueryCatalogue","$atsDate","$dateOnStorePim","$dateOnStoreCatalogue
+                Write-Output $productId","$wimpResponseStatusCode","$productId","$productStatus","$storeId","""$hasTranslations""","$hasPrices","$hasStock","$hasSizeInfo","$isStoreRestricted","$isOnQueryPim","$isOnQueryCatalogue","$atsDate","$dateOnStorePim","$dateOnStoreCatalogue | Out-File -filepath ($outFileName) -append
             }
         } else {
-            #Write-Host $productId","$wimpResponseStatusCode",,,,,,,"
-            Write-Output $productId","$optionsSwimpResponseStatusCodetatusCode",,,,,,," | Out-File -filepath ($outFileName) -append
+            #Write-Host $productId","$wimpResponseStatusCode",,,,,,,,,,,,"
+            Write-Output $productId","$optionsSwimpResponseStatusCodetatusCode",,,,,,,,,,,," | Out-File -filepath ($outFileName) -append
         }
     }
 }
