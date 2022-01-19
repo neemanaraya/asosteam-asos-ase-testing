@@ -50,7 +50,7 @@ function Write-WimpProduct-Information() {
             $storeData = $optionsBody.psobject.properties.Where({$_.name -eq "productStoreData"}).value
             foreach ($store in $storeData) {
                 $storeId = $store.store
-                $hasTranslations = $store.name
+                $hasTranslations = $store.name.Replace(",", "_")
                 $hasPrices = $store.price
                 $hasStock = $store.stock
                 $hasSizeInfo = $store.size
