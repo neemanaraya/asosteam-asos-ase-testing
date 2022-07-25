@@ -1,5 +1,9 @@
 # Asos.Product.IncidentManagement.Tools
 
+## Pre-requisities
+
+- PowerShell 7.x (winget install powershell -s winget)
+
 ## Description:
 A small set of CLI tools to pull Product information from various sources and output to file/console.
 
@@ -12,9 +16,9 @@ A small set of CLI tools to pull Product information from various sources and ou
 
 *product-status-checker.ps1* - Given a line separated list of productIds (stored in .\inputs\productids.txt), pull out the Catalogue API ProductId, StatusCode, Additional (Error) Information
 
-*wimp-option-status-checker.ps1* - Given a line separated list of optionIds (stored in .\inputs\optionids-wimp.txt), pull out the WIMP API response details in report format
+*locate-option-status-checker.ps1* - Given a line separated list of optionIds (stored in .\inputs\optionids-wimp.txt), pull out the Locate API response details in report format
 
-*wimp-product-status-checker.ps1* - Given a line separated list of productIds (stored in .\inputs\productids-wimp.txt), pull out the WIMP API response details in report format
+*locate-product-status-checker.ps1* - Given a line separated list of productIds (stored in .\inputs\productids-wimp.txt), pull out the Locate API response details in report format
 
 
 ## How to run:

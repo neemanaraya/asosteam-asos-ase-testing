@@ -3,7 +3,7 @@ $fileName = ".\outputs\pim-product-results.csv"
 function Get-Pim-Authorization-Token() {
     $grantType = "client_credentials"
     $clientId = "9cfc6c2d-33c2-4948-9333-76e0b05b37f0"
-    $secret = ""
+    $secret = "<insert-secret-here>"
     $resource = "https://api.asos.com"
     $tokenEndpoint = "https://login.microsoftonline.com/4af8322c-80ee-4819-a9ce-863d5afbea1c/oauth2/token"
     $form = @{
@@ -12,10 +12,12 @@ function Get-Pim-Authorization-Token() {
         "client_secret" = $secret
         "resource" = $resource
     }
-    $response = Invoke-WebRequest -Uri $tokenEndpoint -Method "POST" -Form $form -ContentType "multipart/form-data" -SkipCertificateCheck -SkipHttpErrorCheck
-    $accessToken = ($response | ConvertFrom-Json).psobject.properties.Where({$_.name -eq "access_token"}).value
+
+    $response = Invoke-RestMethod -Uri $tokenEndpoint -Method Post -Body $form
+    $accessToken = ($response).psobject.properties.Where({$_.name -eq "access_token"}).value
     return $accessToken
 }
+
 
 function Write-FileHeader(){
     Write-Host "PimStatusCode,OptionId,ProductId,Name,PimProductStatus,PimPublishStatus,PimDateOnStore"
@@ -37,15 +39,13 @@ function Write-PimProduct-Information() {
         $dateOnStore = $null
         $optionId = $null
         $pimProductUrl = "https://api.asos.com/productmanagement/product/v1/products/" + $productId
-        $productResponse = Invoke-WebRequest -Uri $pimProductUrl -Method "GET" -Headers $headers -SkipCertificateCheck -SkipHttpErrorCheck
-        $productStatusCode = $productResponse.StatusCode
+        $productResponse = Invoke-RestMethod -Uri $pimProductUrl -Method Get -Headers $headers -StatusCodeVariable productStatusCode 
         if ($productStatusCode -eq "200") {
-            $productBody = ($productResponse | ConvertFrom-Json)
-            $productName = $productBody.psobject.properties.Where({$_.name -eq "productName"}).value
-            $productStatus = $productBody.psobject.properties.Where({$_.name -eq "productStatus"}).value
-            $publishStatus = $productBody.psobject.properties.Where({$_.name -eq "productManagementPublishedStatus"}).value
-            $dateOnStore = $productBody.psobject.properties.Where({$_.name -eq "dateOnStore"}).value
-            $colourways = $productBody.psobject.properties.Where({$_.name -eq "colourways"}).value
+            $productName = $productResponse.psobject.properties.Where({$_.name -eq "productName"}).value
+            $productStatus = $productResponse.psobject.properties.Where({$_.name -eq "productStatus"}).value
+            $publishStatus = $productResponse.psobject.properties.Where({$_.name -eq "productManagementPublishedStatus"}).value
+            $dateOnStore = $productResponse.psobject.properties.Where({$_.name -eq "dateOnStore"}).value
+            $colourways = $productResponse.psobject.properties.Where({$_.name -eq "colourways"}).value
             $optionId = $colourways[0].retailOptionID
             if ($dateOnStore -eq $null) {
                 $dateOnStore = "Not Present"

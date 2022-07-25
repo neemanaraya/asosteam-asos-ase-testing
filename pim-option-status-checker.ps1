@@ -3,7 +3,7 @@ $fileName = ".\outputs\pim-option-results.csv"
 function Get-Pim-Authorization-Token() {
     $grantType = "client_credentials"
     $clientId = "9cfc6c2d-33c2-4948-9333-76e0b05b37f0"
-    $secret = ""
+    $secret = "<insert-secret-here>"
     $resource = "https://api.asos.com"
     $tokenEndpoint = "https://login.microsoftonline.com/4af8322c-80ee-4819-a9ce-863d5afbea1c/oauth2/token"
     $form = @{
@@ -12,8 +12,9 @@ function Get-Pim-Authorization-Token() {
         "client_secret" = $secret
         "resource" = $resource
     }
-    $response = Invoke-WebRequest -Uri $tokenEndpoint -Method "POST" -Form $form -ContentType "multipart/form-data" -SkipCertificateCheck -SkipHttpErrorCheck
-    $accessToken = ($response | ConvertFrom-Json).psobject.properties.Where({$_.name -eq "access_token"}).value
+
+    $response = Invoke-RestMethod -Uri $tokenEndpoint -Method Post -Body $form
+    $accessToken = ($response).psobject.properties.Where({$_.name -eq "access_token"}).value
     return $accessToken
 }
 
@@ -32,23 +33,19 @@ function Write-PimProduct-Information() {
             Accept= "*/*"
         }
         $pimOptionUrl = "https://api.asos.com/productmanagement/product/v1/colourway/retailOptionID/" + $optionId
-        $optionsResponse = Invoke-WebRequest -Uri $pimOptionUrl -Method "GET" -Headers $headers -SkipCertificateCheck -SkipHttpErrorCheck
-        $optionsStatusCode = $optionsResponse.StatusCode
+        $optionsResponse = Invoke-RestMethod -Uri $pimOptionUrl -Method Get -Headers $headers -StatusCodeVariable optionsStatusCode
         $productId = $null
         $productStatus = $null
         $publishStatus = $null
         $dateOnStore = $null
         if ($optionsStatusCode -eq "200") {
-            $optionsBody = ($optionsResponse | ConvertFrom-Json)
-            $productId = $optionsBody.psobject.properties.Where({$_.name -eq "productID"}).value
-            $productStatus = $optionsBody.psobject.properties.Where({$_.name -eq "productStatus"}).value
-            $publishStatus = $optionsBody.psobject.properties.Where({$_.name -eq "publishStatus"}).value
+            $productId = $optionsResponse.psobject.properties.Where({$_.name -eq "productID"}).value
+            $productStatus = $optionsResponse.psobject.properties.Where({$_.name -eq "productStatus"}).value
+            $publishStatus = $optionsResponse.psobject.properties.Where({$_.name -eq "publishStatus"}).value
             $pimProductUrl = "https://api.asos.com/productmanagement/product/v1/products/" + $productId
-            $productResponse = Invoke-WebRequest -Uri $pimProductUrl -Method "GET" -Headers $headers -SkipCertificateCheck -SkipHttpErrorCheck
-            $productStatusCode = $productResponse.StatusCode
+            $productResponse = Invoke-RestMethod -Uri $pimProductUrl -Method Get -Headers $headers -StatusCodeVariable productStatusCode
             if ($productStatusCode -eq "200") {
-                $productBody = ($productResponse | ConvertFrom-Json)
-                $dateOnStore = $productBody.psobject.properties.Where({$_.name -eq "dateOnStore"}).value
+                $dateOnStore = $productResponse.psobject.properties.Where({$_.name -eq "dateOnStore"}).value
                 if ($dateOnStore -eq $null) {
                     $dateOnStore = "Not Present"
                 }
