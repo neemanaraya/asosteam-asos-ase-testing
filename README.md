@@ -16,9 +16,11 @@ A small set of CLI tools to pull Product information from various sources and ou
 
 *product-status-checker.ps1* - Given a line separated list of productIds (stored in .\inputs\productids.txt), pull out the Catalogue API ProductId, StatusCode, Additional (Error) Information
 
-*locate-option-status-checker.ps1* - Given a line separated list of optionIds (stored in .\inputs\optionids-wimp.txt), pull out the Locate API response details in report format
+*locate-option-status-checker-v2.ps1* - Given a line separated list of optionIds (stored in .\inputs\locate-option-ids.txt), pull out the Locate v2 API response details in report format
 
-*locate-product-status-checker.ps1* - Given a line separated list of productIds (stored in .\inputs\productids-wimp.txt), pull out the Locate API response details in report format
+*locate-product-status-checker-v2.ps1* - Given a line separated list of productIds (stored in .\inputs\locate-product-ids.txt), pull out the Locate v2 API response details in report format
+
+*locate-sku-status-checker-v2.ps1* - Given a line separated list of skuIds (stored in .\inputs\locate-sku-ids.txt), pull out the Locate v2 API response details in report format
 
 
 ## How to run:
