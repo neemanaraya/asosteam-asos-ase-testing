@@ -25,7 +25,7 @@ function Get-Wimp-Authorization-Token() {
 }
 
 function Write-FileHeader(){
-    Write-Output "ReqId,Response,ProductId,Region,PrimaryWarehouse,State,Store,ProductName,IsStoreProductDataAvailable,IsStoreRestricted,IsHazmat,OptionId,ColourwayId,VariantId,RetailSkuId,IsAvailable,AtsDate,OnQuery(PIM),OnQuery(CAT),DateOnStore(CAT),DateOnStore(PIM),LastUpdate(PIM),LastUpdate(CAT),HasSize,HasPrice,HasStock,HasStockShell,FirstStockAvailableDate,PDPUrl" | Out-File -filepath ($outFileName) -append
+    Write-Output "ReqId,Response,ProductId,Region,PrimaryWarehouse,State,Store,RetailStoreId,Language,ProductName,IsStoreProductDataAvailable,IsStoreRestricted,IsHazmat,OptionId,ColourwayId,VariantId,RetailSkuId,IsAvailable,AtsDate,OnQuery(PIM),OnQuery(CAT),DateOnStore(CAT),DateOnStore(PIM),LastUpdate(PIM),LastUpdate(CAT),HasSize,HasPrice,HasStock,HasStockShell,FirstStockAvailableDate,PDPUrl" | Out-File -filepath ($outFileName) -append
 }
 
 function Write-WimpProduct-Information() {
@@ -64,8 +64,10 @@ function Write-WimpProduct-Information() {
             $variantStoreData = $response.psobject.properties.Where({$_.name -eq "variantStoreData"}).value
             foreach ($variantStore in $variantStoreData) {
                 $storeId = $variantStore.storeId
+                $retailStoreId = $variantStore.retailStoreId
                 $region = $variantStore.region
                 $primaryWarehouse = $variantStore.primaryWarehouse
+                $language = $variantStore.Language
                 $productName = ($null -ne $variantStore.name) ? $variantStore.name.Replace(",", "_") : $null
                 $lastUpdateCatalogue = $variantStore.catalogueLastUpdatedDateTime
                 $isProductStoreDataAvailable = $variantStore.isProductStoreDataAvailable
@@ -87,7 +89,7 @@ function Write-WimpProduct-Information() {
                     $hasStockShell = $variant.hasStockShell
                     $dateFirstStock = $variant.dateStockFirstStockAvailable
 
-                    Write-Output $id","$statusCode","$productId","$region","$primaryWarehouse","$productStatus","$storeId","$productName","$isProductStoreDataAvailable","$isStoreRestricted","$isHazmat","$optionId","$colourwayId","$variantId","$retailSkuId","$isAvailable","$atsDate","$isOnQueryPim","$isOnQueryCatalogue","$dateOnStoreCatalogue","$dateOnStorePim","$lastUpdatePim","$lastUpdateCatalogue","$hasSizeInfo","$hasPrice","$hasStock","$hasStockShell","$dateFirstStock","$pdpUrl | Out-File -filepath ($outFileName) -append
+                    Write-Output $id","$statusCode","$productId","$region","$primaryWarehouse","$productStatus","$storeId","$retailStoreId","$language","$productName","$isProductStoreDataAvailable","$isStoreRestricted","$isHazmat","$optionId","$colourwayId","$variantId","$retailSkuId","$isAvailable","$atsDate","$isOnQueryPim","$isOnQueryCatalogue","$dateOnStoreCatalogue","$dateOnStorePim","$lastUpdatePim","$lastUpdateCatalogue","$hasSizeInfo","$hasPrice","$hasStock","$hasStockShell","$dateFirstStock","$pdpUrl | Out-File -filepath ($outFileName) -append
                 }
             }    
         } else {
