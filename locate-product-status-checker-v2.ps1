@@ -100,3 +100,7 @@ function Write-WimpProduct-Information() {
 
 Write-FileHeader
 Write-WimpProduct-Information
+
+if (Get-Module -ListAvailable -Name ImportExcel) {
+    & "$PSScriptRoot\format-locate-output.ps1" -inputCsvFilePath "$outFileName" 
+}
