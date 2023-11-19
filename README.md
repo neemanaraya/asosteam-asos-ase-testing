@@ -3,6 +3,7 @@
 ## Pre-requisities
 
 - PowerShell 7.x (winget install powershell -s winget)
+- ImportExcel PS module (install-module ImportExcel), required for Excel Product Locate report export containing conditional formatting
 
 ## Description:
 A small set of CLI tools to pull Product information from various sources and output to file/console.
@@ -22,6 +23,7 @@ A small set of CLI tools to pull Product information from various sources and ou
 
 *locate-sku-status-checker-v2.ps1* - Given a line separated list of skuIds (stored in .\inputs\locate-sku-ids.txt), pull out the Locate v2 API response details in report format
 
+*format-locate-output.ps1* - If ImportExcel module is installed this will additionally generate a conditionally formatted Excel document alongside the CSV output from the Product Locate Status Checker scripts
 
 ## How to run:
 1) Make sure your source input file has the necessary data, separating each item by a new line
