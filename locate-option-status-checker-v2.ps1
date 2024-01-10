@@ -25,7 +25,7 @@ function Get-Wimp-Authorization-Token() {
 }
 
 function Write-FileHeader(){
-    Write-Output "ReqId,Response,ProductId,Region,PrimaryWarehouse,State,Store,RetailStoreId,Language,ProductName,IsStoreProductDataAvailable,IsStoreRestricted,IsHazmat,OptionId,ColourwayId,VariantId,RetailSkuId,IsAvailable,AtsDate,OnQuery(PIM),OnQuery(CAT),DateOnStore(CAT),DateOnStore(PIM),LastUpdate(PIM),LastUpdate(CAT),HasSize,HasPrice,HasStock,HasStockShell,FirstStockAvailableDate,PDPUrl" | Out-File -filepath ($outFileName) -append
+    Write-Output "ReqId,Response,ProductId,Region,PrimaryWarehouse,State,Store,RetailStoreId,Language,ProductName,IsStoreProductDataAvailable,IsStoreRestricted,IsHazmat,OptionId,ColourwayId,VariantId,RetailSkuId,IsAvailable,AtsDate,OnQuery(PIM),OnQuery(CAT),DateOnStore(CAT),DateOnStore(PIM),LastUpdate(PIM),LastUpdate(CAT),HasSize,HasPrice,HasStock,HasStockShell,FirstStockAvailableDate,PDPUrl,IssueType,IssueDescription,AssignmentGroup" | Out-File -filepath ($outFileName) -append
 }
 
 function Write-WimpProduct-Information() {
@@ -88,12 +88,16 @@ function Write-WimpProduct-Information() {
                     $hasStock = $variant.hasStock
                     $hasStockShell = $variant.hasStockShell
                     $dateFirstStock = $variant.dateStockFirstStockAvailable
+                    $currentIssue = $variant.currentIssue
+                    $issueType = $currentIssue.type
+                    $issueDescription = $currentIssue.description
+                    $assignmentGroup = $currentIssue.issueResolver.assignmentGroup
 
-                    Write-Output $id","$statusCode","$productId","$region","$primaryWarehouse","$productStatus","$storeId","$retailStoreId","$language","$productName","$isProductStoreDataAvailable","$isStoreRestricted","$isHazmat","$optionId","$colourwayId","$variantId","$retailSkuId","$isAvailable","$atsDate","$isOnQueryPim","$isOnQueryCatalogue","$dateOnStoreCatalogue","$dateOnStorePim","$lastUpdatePim","$lastUpdateCatalogue","$hasSizeInfo","$hasPrice","$hasStock","$hasStockShell","$dateFirstStock","$pdpUrl | Out-File -filepath ($outFileName) -append
+                    Write-Output $id","$statusCode","$productId","$region","$primaryWarehouse","$productStatus","$storeId","$retailStoreId","$language","$productName","$isProductStoreDataAvailable","$isStoreRestricted","$isHazmat","$optionId","$colourwayId","$variantId","$retailSkuId","$isAvailable","$atsDate","$isOnQueryPim","$isOnQueryCatalogue","$dateOnStoreCatalogue","$dateOnStorePim","$lastUpdatePim","$lastUpdateCatalogue","$hasSizeInfo","$hasPrice","$hasStock","$hasStockShell","$dateFirstStock","$pdpUrl","$issueType","$issueDescription","$assignmentGroup | Out-File -filepath ($outFileName) -append
                 }
             }    
         } else {
-            Write-Output $id","$statusCode",,,,,,,,,,,,,,,,,,,,,,,,,,," | Out-File -filepath ($outFileName) -append
+            Write-Output $id","$statusCode",,,,,,,,,,,,,,,,,,,,,,,,,,,,,," | Out-File -filepath ($outFileName) -append
         }
     }
 }

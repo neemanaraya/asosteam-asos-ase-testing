@@ -37,6 +37,8 @@ $badBack = HexToXlInt("FFC7CE")
 #$warnText = HexToXlInt("9C6500")
 #$warnBack = HexToXlInt("FFEB9C")
 
+$infoText = HexToXlInt("203764")
+$infoBack = HexToXlInt("D9E1F2")
 
 # Read in the file
 $data = Import-Csv -Path $csvFile
@@ -46,7 +48,7 @@ $excel = Open-ExcelPackage $xlfile
 
 
 # Formatting ranges + rules applied in order of preference (Top to Bottom)
-
+$InfoRange = "AF:AH"
 $ResponseRange = "B:B"
 $StateRange = "F:F"
 $StoreRange = "G:G"
@@ -68,6 +70,9 @@ $BadIfTrueConditions = $IsStoreRestrictedRange, $IsHazmatRange, $IsOnQueryPimRan
 
 # Set everything initially to Good
 Set-ExcelRange -Worksheet $excel.ProductLocate -Address $excel.ProductLocate.dimension.address -BackgroundColor $goodBack -FontColor $goodText
+
+## Highlight info columns
+Set-ExcelRange -Worksheet $excel.ProductLocate -Range $InfoRange -BackgroundColor $infoBack -FontColor $infoText
 
 ## Highlight header row
 Add-ConditionalFormatting -Worksheet $excel.ProductLocate -Range "1:1" -RuleType NotEqual -ForegroundColor white -BackgroundColor black -ConditionValue "Format-Locate-Output"
@@ -96,4 +101,4 @@ $BadIfTrueConditions |
 ## Highlight any blank cells
 Add-ConditionalFormatting -Worksheet $excel.ProductLocate -Address $excel.ProductLocate.dimension.address -RuleType ContainsBlanks -ForegroundColor $badText -BackgroundColor $badBack
 
-Close-ExcelPackage $excel #-Show
+Close-ExcelPackage $excel -Show
