@@ -48,23 +48,28 @@ $excel = Open-ExcelPackage $xlfile
 
 
 # Formatting ranges + rules applied in order of preference (Top to Bottom)
-$InfoRange = "AF:AH"
+$InfoRange = "AI:AK"
 $ResponseRange = "B:B"
-$StateRange = "F:F"
-$StoreRange = "G:G"
+$ProductStatusRange = "F:F"
+$ProductPublishedStatusRange = "G:G"
+$VariantStatusRange = "R:R"
+$VariantPublishedStatusRange = "S:S"
 
-$IsStoreProductDataAvailableRange = "K:K"
-$IsAvailableRange = "R:R"
-$HasPriceRange = "AA:AA"
-$HasStockRange = "AB:AB"
-$HasStockShellRange = "AC:AC"
+$StoreRange = "H:H"
 
-$IsStoreRestrictedRange = "L:L"
-$IsHazmatRange = "M:M"
-$IsOnQueryPimRange = "T:T"
-$IsOnQueryCatRange = "U:U"
+$IsStoreProductDataAvailableRange = "L:L"
+$IsAvailableRange = "U:U"
+$HasSizeRange = "AC:AC"
+$HasPriceRange = "AD:AD"
+$HasStockRange = "AE:AE"
+$HasStockShellRange = "AF:AF"
 
-$BadIfFalseConditions = $IsStoreProductDataAvailableRange, $IsAvailableRange, $HasPriceRange, $HasStockRange, $HasStockShellRange
+$IsStoreRestrictedRange = "M:M"
+$IsHazmatRange = "N:N"
+$IsOnQueryPimRange = "W:W"
+$IsOnQueryCatRange = "X:X"
+
+$BadIfFalseConditions = $IsStoreProductDataAvailableRange, $IsAvailableRange, $HasSizeRange, $HasPriceRange, $HasStockRange, $HasStockShellRange
 $BadIfTrueConditions = $IsStoreRestrictedRange, $IsHazmatRange, $IsOnQueryPimRange, $IsOnQueryCatRange
 
 
@@ -80,8 +85,12 @@ Add-ConditionalFormatting -Worksheet $excel.ProductLocate -Range "1:1" -RuleType
 ## Highlight unsupported response codes
 Add-ConditionalFormatting -Worksheet $excel.ProductLocate -RuleType NotEqual -Range $ResponseRange -ForegroundColor $badText -BackgroundColor $badBack -ConditionValue "200"
 
-## Highlight unsupported states
-Add-ConditionalFormatting -Worksheet $excel.ProductLocate -RuleType NotEqual -Range $StateRange -ForegroundColor $badText -BackgroundColor $badBack -ConditionValue "Sell"
+## Highlight unsupported statuses
+Add-ConditionalFormatting -Worksheet $excel.ProductLocate -RuleType NotEqual -Range $ProductStatusRange -ForegroundColor $badText -BackgroundColor $badBack -ConditionValue "Sell"
+Add-ConditionalFormatting -Worksheet $excel.ProductLocate -RuleType NotEqual -Range $VariantStatusRange -ForegroundColor $badText -BackgroundColor $badBack -ConditionValue "Sell"
+
+Add-ConditionalFormatting -Worksheet $excel.ProductLocate -RuleType NotEqual -Range $ProductPublishedStatusRange -ForegroundColor $badText -BackgroundColor $badBack -ConditionValue "Published"
+Add-ConditionalFormatting -Worksheet $excel.ProductLocate -RuleType NotEqual -Range $VariantPublishedStatusRange -ForegroundColor $badText -BackgroundColor $badBack -ConditionValue "Published"
 
 ## Highlight unsupported stores
 Add-ConditionalFormatting -Worksheet $excel.ProductLocate -RuleType Equal -Range $StoreRange -ForegroundColor $badText -BackgroundColor $badBack -ConditionValue "RU"

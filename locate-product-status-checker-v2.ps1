@@ -1,36 +1,36 @@
 $inFile = Get-Content .\inputs\locate-product-ids.txt
+$identityDetails = Get-Content .\inputs\.locate-identity
 $timestamp = Get-Date -Format o | ForEach-Object { $_ -replace ":", "" } | ForEach-Object { $_ -replace "\.", "" } | ForEach-Object { $_ -replace "\+", "" }
 $outFileName = ".\outputs\$timestamp-locate-product-results.csv"
 $pimUrl = "https://product-wimp-v1.asoscloud.com/product/locate/v2/product/pid/"
 
-function Get-Wimp-Authorization-Token() {
-    $grantType = "client_credentials"
-    $clientId = "9cfc6c2d-33c2-4948-9333-76e0b05b37f0"
-    $applicationId = "830194ee-c723-4038-8052-f4f760487c93"
-    $secret = "<insert-secret-here>"
-    $clientInfo = "1"
-    $scope = "api://$applicationId/.default"
-    $tokenEndpoint = "https://login.microsoftonline.com/4af8322c-80ee-4819-a9ce-863d5afbea1c/oauth2/v2.0/token"
-    $form = @{
-        "scope" = $scope
-        "grant_type" = $grantType
-        "client_secret" = $secret
-        "client_info" = $clientInfo
-        "client_id" = $clientId
+function Get-Locate-Identity() {
+    return @{
+        "scope" = $identityDetails[4]
+        "grant_type" = $identityDetails[0]
+        "client_secret" = $identityDetails[2]
+        "client_info" = $identityDetails[3]
+        "client_id" = $identityDetails[1]
     }
+}
+
+function Get-Authorization-Token() {
+    $tokenEndpoint = "https://login.microsoftonline.com/4af8322c-80ee-4819-a9ce-863d5afbea1c/oauth2/v2.0/token"
+    $form = Get-Locate-Identity
     $response = Invoke-RestMethod -Uri $tokenEndpoint -Method Post -Body $form
     $accessToken = ($response).psobject.properties.Where({$_.name -eq "access_token"}).value
-    # Write-Host $accessToken
+    #Write-Host $accessToken
+    #exit 0
     return $accessToken
 }
 
 function Write-FileHeader(){
-    Write-Output "ReqId,Response,ProductId,Region,PrimaryWarehouse,State,Store,RetailStoreId,Language,ProductName,IsStoreProductDataAvailable,IsStoreRestricted,IsHazmat,OptionId,ColourwayId,VariantId,RetailSkuId,IsAvailable,AtsDate,OnQuery(PIM),OnQuery(CAT),DateOnStore(CAT),DateOnStore(PIM),LastUpdate(PIM),LastUpdate(CAT),HasSize,HasPrice,HasStock,HasStockShell,FirstStockAvailableDate,PDPUrl,IssueType,IssueDescription,AssignmentGroup" | Out-File -filepath ($outFileName) -append
+    Write-Output "ReqId,Response,ProductId,Region,PrimaryWarehouse,ProductStatus,ProductPublishedStatus,Store,RetailStoreId,Language,ProductName,IsStoreProductDataAvailable,IsStoreRestricted,IsHazmat,OptionId,ColourwayId,VariantId,VariantStatus,VariantPublishedStatus,RetailSkuId,IsAvailable,AtsDate,OnQuery(PIM),OnQuery(CAT),DateOnStore(CAT),DateOnStore(PIM),LastUpdate(PIM),LastUpdate(CAT),HasSize,HasPrice,HasStock,HasStockShell,FirstStockAvailableDate,PDPUrl,IssueType,IssueDescription,AssignmentGroup" | Out-File -filepath ($outFileName) -append
 }
 
-function Write-WimpProduct-Information() {
+function Write-Product-Information() {
     foreach($line in $inFile) {
-        $token = Get-Wimp-Authorization-Token
+        $token = Get-Authorization-Token
         $headers = @{
             "asos-c-name"="Asos.Product.IncidentManagement.Tools.LocateStatusChecker"
             "asos-c-platform"="Product - dreamworks@asos.com"
@@ -58,6 +58,7 @@ function Write-WimpProduct-Information() {
         if ($statusCode -eq "200") {
             $productId = $response.psobject.properties.Where({$_.name -eq "productId"}).value
             $productStatus = $response.psobject.properties.Where({$_.name -eq "productStatus"}).value
+            $productPublishedStatus = $response.psobject.properties.Where({$_.name -eq "productPublishedStatus"}).value
             $isHazmat = $response.psobject.properties.Where({$_.name -eq "isHazmat"}).value
             $dateOnStorePim = $response.psobject.properties.Where({$_.name -eq "productManagementDateOnStore"}).value
             $lastUpdatePim = $response.psobject.properties.Where({$_.name -eq "productManagementLastUpdatedDateTime"}).value
@@ -77,6 +78,8 @@ function Write-WimpProduct-Information() {
                     $optionId = $variant.retailOptionId
                     $colourwayId = $variant.colourwayId
                     $variantId = $variant.variantId
+                    $variantStatus = $variant.variantStatus
+                    $variantPublishedStatus = $variant.variantPublishedStatus
                     $retailSkuId = $variant.retailSkuId
                     $isAvailable = $variant.isAvailable
                     $atsDate = $variant.availableToSellDate
@@ -93,17 +96,17 @@ function Write-WimpProduct-Information() {
                     $issueDescription = $currentIssue.description
                     $assignmentGroup = $currentIssue.issueResolver.assignmentGroup
 
-                    Write-Output $id","$statusCode","$productId","$region","$primaryWarehouse","$productStatus","$storeId","$retailStoreId","$language","$productName","$isProductStoreDataAvailable","$isStoreRestricted","$isHazmat","$optionId","$colourwayId","$variantId","$retailSkuId","$isAvailable","$atsDate","$isOnQueryPim","$isOnQueryCatalogue","$dateOnStoreCatalogue","$dateOnStorePim","$lastUpdatePim","$lastUpdateCatalogue","$hasSizeInfo","$hasPrice","$hasStock","$hasStockShell","$dateFirstStock","$pdpUrl","$issueType","$issueDescription","$assignmentGroup | Out-File -filepath ($outFileName) -append
-                }
+                    Write-Output $id","$statusCode","$productId","$region","$primaryWarehouse","$productStatus","$productPublishedStatus","$storeId","$retailStoreId","$language","$productName","$isProductStoreDataAvailable","$isStoreRestricted","$isHazmat","$optionId","$colourwayId","$variantId","$variantStatus","$variantPublishedStatus","$retailSkuId","$isAvailable","$atsDate","$isOnQueryPim","$isOnQueryCatalogue","$dateOnStoreCatalogue","$dateOnStorePim","$lastUpdatePim","$lastUpdateCatalogue","$hasSizeInfo","$hasPrice","$hasStock","$hasStockShell","$dateFirstStock","$pdpUrl","$issueType","$issueDescription","$assignmentGroup | Out-File -filepath ($outFileName) -append
+               }
             }    
         } else {
-            Write-Output $id","$statusCode",,,,,,,,,,,,,,,,,,,,,,,,,,,,,," | Out-File -filepath ($outFileName) -append
+            Write-Output $id","$statusCode",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,," | Out-File -filepath ($outFileName) -append
         }
     }
 }
 
 Write-FileHeader
-Write-WimpProduct-Information
+Write-Product-Information
 
 if (Get-Module -ListAvailable -Name ImportExcel) {
     & "$PSScriptRoot\format-locate-output.ps1" -inputCsvFilePath "$outFileName" 
