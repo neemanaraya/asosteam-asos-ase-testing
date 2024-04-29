@@ -48,29 +48,31 @@ $excel = Open-ExcelPackage $xlfile
 
 
 # Formatting ranges + rules applied in order of preference (Top to Bottom)
-$InfoRange = "AI:AK"
+$InfoRange = "AN:AP"
 $ResponseRange = "B:B"
-$ProductStatusRange = "F:F"
-$ProductPublishedStatusRange = "G:G"
-$VariantStatusRange = "R:R"
-$VariantPublishedStatusRange = "S:S"
+$ProductStatusRange = "G:G"
+$ProductPublishedStatusRange = "H:H"
+$VariantStatusRange = "T:T"
+$VariantPublishedStatusRange = "U:U"
 
-$StoreRange = "H:H"
+$StoreRange = "I:I"
 
-$IsStoreProductDataAvailableRange = "L:L"
-$IsAvailableRange = "U:U"
-$HasSizeRange = "AC:AC"
-$HasPriceRange = "AD:AD"
-$HasStockRange = "AE:AE"
-$HasStockShellRange = "AF:AF"
+$IsStoreProductDataAvailableRange = "M:M"
+$IsAvailableRange = "W:W"
+$HasSizeRange = "AG:AG"
+$HasPriceRange = "AH:AH"
+$HasStockRange = "AI:AI"
+$HasStockShellRange = "AJ:AJ"
 
-$IsStoreRestrictedRange = "M:M"
-$IsHazmatRange = "N:N"
-$IsOnQueryPimRange = "W:W"
-$IsOnQueryCatRange = "X:X"
+$IsPrimaryCountryRestrictedRange = "N:N"
+$IsStoreRestrictedRange = "O:O"
+$IsHazmatRange = "P:P"
+$IsOnQueryRisRange = "Z:Z"
+$IsOnQueryPimRange = "AA:AA"
+$IsOnQueryCatRange = "AB:AB"
 
 $BadIfFalseConditions = $IsStoreProductDataAvailableRange, $IsAvailableRange, $HasSizeRange, $HasPriceRange, $HasStockRange, $HasStockShellRange
-$BadIfTrueConditions = $IsStoreRestrictedRange, $IsHazmatRange, $IsOnQueryPimRange, $IsOnQueryCatRange
+$BadIfTrueConditions = $IsPrimaryCountryRestrictedRange, $IsStoreRestrictedRange, $IsHazmatRange, $IsOnQueryRisRange, $IsOnQueryPimRange, $IsOnQueryCatRange
 
 
 # Set everything initially to Good
