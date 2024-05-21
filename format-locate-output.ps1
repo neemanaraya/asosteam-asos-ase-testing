@@ -71,6 +71,8 @@ $IsOnQueryRisRange = "Z:Z"
 $IsOnQueryPimRange = "AA:AA"
 $IsOnQueryCatRange = "AB:AB"
 
+$HasRestockingFlagRange = "AM:AM"
+
 $BadIfFalseConditions = $IsStoreProductDataAvailableRange, $IsAvailableRange, $HasSizeRange, $HasPriceRange, $HasStockRange, $HasStockShellRange
 $BadIfTrueConditions = $IsPrimaryCountryRestrictedRange, $IsStoreRestrictedRange, $IsHazmatRange, $IsOnQueryRisRange, $IsOnQueryPimRange, $IsOnQueryCatRange
 
