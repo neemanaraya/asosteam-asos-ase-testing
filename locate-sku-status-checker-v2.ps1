@@ -25,7 +25,7 @@ function Get-Authorization-Token() {
 }
 
 function Write-FileHeader(){
-    Write-Output "ReqId,Response,ProductId,Region,PrimaryCountryCode,PrimaryWarehouse,ProductStatus,ProductPublishedStatus,Store,RetailStoreId,Language,ProductName,IsStoreProductDataAvailable,IsPrimaryCountryRestricted,IsStoreRestricted,IsHazmat,OptionId,ColourwayId,VariantId,VariantStatus,VariantPublishedStatus,RetailSkuId,IsAvailable,AtsDate(RIS),AtsDate(PIM),OnQuery(RIS),OnQuery(PIM),OnQuery(CAT),DateOnStore(CAT),DateOnStore(PIM),DateOnStore(RIS),LastUpdate(PIM),LastUpdate(CAT),HasSize,HasPrice,HasStock,HasStockShell,FirstStockAvailableDate,HasRestockingFlag,PDPUrl,IssueType,IssueDescription,AssignmentGroup,RestrictedCountries" | Out-File -filepath ($outFileName) -append
+    Write-Output "ReqId,Response,ProductId,Region,PrimaryCountryCode,PrimaryWarehouse,ProductStatus,ProductPublishedStatus,Store,RetailStoreId,Language,ProductName,IsStoreProductDataAvailable,IsPrimaryCountryRestricted,IsStoreRestricted,IsHazmat,OptionId,ColourwayId,VariantId,VariantStatus,VariantPublishedStatus,RetailSkuId,IsAvailable,AtsDate(RIS),AtsDate(PIM),AtsDate(CAT),OnQuery(RIS),OnQuery(PIM),OnQuery(CAT),DateOnStore(CAT),DateOnStore(PIM),DateOnStore(RIS),LastUpdate(PIM),LastUpdate(CAT),HasSize,HasPrice,HasStock,HasStockShell,FirstStockAvailableDate,HasRestockingFlag,PDPUrl,IssueType,IssueDescription,AssignmentGroup,RestrictedCountries" | Out-File -filepath ($outFileName) -append
 }
 
 function Write-Product-Information() {
@@ -87,6 +87,7 @@ function Write-Product-Information() {
                     $isPrimaryCountryRestricted = $variant.isPrimaryCountryRestrictedRis
                     $risRestrictedCountries = ($null -ne $variant.retailIntegrationRestrictedCountryList) ? $variant.retailIntegrationRestrictedCountryList -join ";" : $null
                     $pimAtsDate = $variant.availableToSellDate
+                    $pdtAtsDate = $variant.productAvailableToSellDate
                     $isOnQueryRis = $variant.retailIntegrationIsOnQueryStatus
                     $isOnQueryCatalogue = $variant.productCatalogueIsOnQueryStatus
                     $isOnQueryPim = $variant.productManagementIsOnQueryStatus
@@ -103,11 +104,11 @@ function Write-Product-Information() {
                     $issueDescription = $currentIssue.description
                     $assignmentGroup = $currentIssue.issueResolver.assignmentGroup
 
-                    Write-Output $id","$statusCode","$productId","$region","$primaryCountryCode","$primaryWarehouse","$productStatus","$productPublishedStatus","$storeId","$retailStoreId","$language","$productName","$isProductStoreDataAvailable","$isPrimaryCountryRestricted","$isStoreRestricted","$isHazmat","$optionId","$colourwayId","$variantId","$variantStatus","$variantPublishedStatus","$retailSkuId","$isAvailable","$risAtsDate","$pimAtsDate","$isOnQueryRis","$isOnQueryPim","$isOnQueryCatalogue","$dateOnStoreCatalogue","$dateOnStorePim","$dateOnStoreRis","$lastUpdatePim","$lastUpdateCatalogue","$hasSizeInfo","$hasPrice","$hasStock","$hasStockShell","$dateFirstStock","$hasRestockingFlag","$pdpUrl","$issueType","$issueDescription","$assignmentGroup","$risRestrictedCountries | Out-File -filepath ($outFileName) -append
+                    Write-Output $id","$statusCode","$productId","$region","$primaryCountryCode","$primaryWarehouse","$productStatus","$productPublishedStatus","$storeId","$retailStoreId","$language","$productName","$isProductStoreDataAvailable","$isPrimaryCountryRestricted","$isStoreRestricted","$isHazmat","$optionId","$colourwayId","$variantId","$variantStatus","$variantPublishedStatus","$retailSkuId","$isAvailable","$risAtsDate","$pimAtsDate","$pdtAtsDate","$isOnQueryRis","$isOnQueryPim","$isOnQueryCatalogue","$dateOnStoreCatalogue","$dateOnStorePim","$dateOnStoreRis","$lastUpdatePim","$lastUpdateCatalogue","$hasSizeInfo","$hasPrice","$hasStock","$hasStockShell","$dateFirstStock","$hasRestockingFlag","$pdpUrl","$issueType","$issueDescription","$assignmentGroup","$risRestrictedCountries | Out-File -filepath ($outFileName) -append
                 }
             }
         } else {
-            Write-Output $id","$statusCode",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,," | Out-File -filepath ($outFileName) -append
+            Write-Output $id","$statusCode",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,," | Out-File -filepath ($outFileName) -append
         }
     }
 }
