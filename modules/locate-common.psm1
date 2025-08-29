@@ -29,7 +29,7 @@ Export-ModuleMember -Function Get-AuthorizationToken
 function Write-FileHeader {
     param([string] $OutFileName)
 
-    Write-Output "ReqId,Response,ProductId,Region,PrimaryCountryCode,PrimaryWarehouse,ProductStatus,ProductPublishedStatus,Store,RetailStoreId,Language,ProductName,IsStoreProductDataAvailable,IsPrimaryCountryRestricted,IsStoreRestricted,IsHazmat,OptionId,ColourwayId,VariantId,VariantStatus,VariantPublishedStatus,RetailSkuId,IsAvailable,AtsDate(RIS),AtsDate(PIM),AtsDate(CAT),OnQuery(RIS),OnQuery(PIM),OnQuery(CAT),DateOnStore(CAT),DateOnStore(PIM),DateOnStore(RIS),LastUpdate(PIM),LastUpdate(CAT),HasSize,HasPrice,HasStock,HasStockShell,FirstStockAvailableDate,HasRestockingFlag,PDPUrl,IssueType,IssueDescription,AssignmentGroup,RestrictedCountries" | Out-File -filepath ($OutFileName) -append
+    Write-Output "ReqId,Response,ProductId,Region,PrimaryCountryCode,PrimaryWarehouse,ProductStatus,ProductPublishedStatus,HasRetailProductComposition,HasFabricConstruction,Store,RetailStoreId,Language,ProductName,IsStoreProductDataAvailable,IsPrimaryCountryRestricted,IsStoreRestricted,IsHazmat,OptionId,ColourwayId,VariantId,VariantStatus,VariantPublishedStatus,RetailSkuId,IsAvailable,AtsDate(RIS),AtsDate(PIM),AtsDate(CAT),OnQuery(RIS),OnQuery(PIM),OnQuery(CAT),DateOnStore(CAT),DateOnStore(PIM),DateOnStore(RIS),LastUpdate(PIM),LastUpdate(CAT),HasSize,HasPrice,HasStock(CAT),HasStock(S&F),HasStockShell,FirstStockAvailableDate,HasRestockingFlag,SellerId(S&F),PDPUrl,IssueType,IssueDescription,AssignmentGroup,RestrictedCountries" | Out-File -filepath ($OutFileName) -append
 }
 
 Export-ModuleMember -Function Write-FileHeader
@@ -41,7 +41,7 @@ function Write-FileBlankLine {
         [string] $OutFileName
     )
 
-    Write-Output $id","$statusCode",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,," | Out-File -filepath ($OutFileName) -append
+    Write-Output $id","$statusCode",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,," | Out-File -filepath ($OutFileName) -append
 }
 
 Export-ModuleMember -Function Write-FileBlankLine
@@ -84,6 +84,8 @@ function Write-ProductInformation {
             $productId = $response.psobject.properties.Where({$_.name -eq "productId"}).value
             $productStatus = $response.psobject.properties.Where({$_.name -eq "productStatus"}).value
             $productPublishedStatus = $response.psobject.properties.Where({$_.name -eq "productPublishedStatus"}).value
+            $hasRetailProductComposition = $response.psobject.properties.Where({$_.name -eq "hasRetailProductComposition"}).value
+            $hasFabricConstruction = $response.psobject.properties.Where({$_.name -eq "hasFabricConstruction"}).value
             $isHazmat = $response.psobject.properties.Where({$_.name -eq "isHazmat"}).value
             $dateOnStorePim = $response.psobject.properties.Where({$_.name -eq "productManagementDateOnStore"}).value
             $lastUpdatePim = $response.psobject.properties.Where({$_.name -eq "productManagementLastUpdatedDateTime"}).value
@@ -110,7 +112,7 @@ function Write-ProductInformation {
                     $isAvailable = $variant.isAvailable
                     $risAtsDate = $variant.retailIntegrationAvailableToSellDate
                     $isPrimaryCountryRestricted = $variant.isPrimaryCountryRestrictedRis
-                    $risRestrictedCountries = ($null -ne $variant.retailIntegrationRestrictedCountryList) ? $variant.retailIntegrationRestrictedCountryList -join ";" : $null
+                    $risRestrictedCountries = ($variant.retailIntegrationRestrictedCountryList) ? $variant.retailIntegrationRestrictedCountryList -join ";" : "None"
                     $pimAtsDate = $variant.availableToSellDate
                     $pdtAtsDate = $variant.productAvailableToSellDate
                     $isOnQueryRis = $variant.retailIntegrationIsOnQueryStatus
@@ -121,15 +123,17 @@ function Write-ProductInformation {
                     $hasSizeInfo = $variant.hasSize
                     $hasPrice = $variant.hasPrice
                     $hasRestockingFlag = $variant.hasRestockingFlag
-                    $hasStock = $variant.hasStock
+                    $hasStockCatalogue = $variant.hasStock
+                    $hasStockSnF = $variant.stockAndFulfilmentHasStock
                     $hasStockShell = $variant.hasStockShell
                     $dateFirstStock = $variant.dateStockFirstStockAvailable
+                    $sellerIdSnF = ($null -ne $variant.stockAndFulfilmentCurrentSellerId) ? $variant.stockAndFulfilmentCurrentSellerId : "None"
                     $currentIssue = $variant.currentIssue
                     $issueType = $currentIssue.type
                     $issueDescription = $currentIssue.description
                     $assignmentGroup = $currentIssue.issueResolver.assignmentGroup
 
-                    Write-Output $id","$statusCode","$productId","$region","$primaryCountryCode","$primaryWarehouse","$productStatus","$productPublishedStatus","$storeId","$retailStoreId","$language","$productName","$isProductStoreDataAvailable","$isPrimaryCountryRestricted","$isStoreRestricted","$isHazmat","$optionId","$colourwayId","$variantId","$variantStatus","$variantPublishedStatus","$retailSkuId","$isAvailable","$risAtsDate","$pimAtsDate","$pdtAtsDate","$isOnQueryRis","$isOnQueryPim","$isOnQueryCatalogue","$dateOnStoreCatalogue","$dateOnStorePim","$dateOnStoreRis","$lastUpdatePim","$lastUpdateCatalogue","$hasSizeInfo","$hasPrice","$hasStock","$hasStockShell","$dateFirstStock","$hasRestockingFlag","$pdpUrl","$issueType","$issueDescription","$assignmentGroup","$risRestrictedCountries | Out-File -filepath ($OutFileName) -append
+                    Write-Output $id","$statusCode","$productId","$region","$primaryCountryCode","$primaryWarehouse","$productStatus","$productPublishedStatus","$hasRetailProductComposition","$hasFabricConstruction","$storeId","$retailStoreId","$language","$productName","$isProductStoreDataAvailable","$isPrimaryCountryRestricted","$isStoreRestricted","$isHazmat","$optionId","$colourwayId","$variantId","$variantStatus","$variantPublishedStatus","$retailSkuId","$isAvailable","$risAtsDate","$pimAtsDate","$pdtAtsDate","$isOnQueryRis","$isOnQueryPim","$isOnQueryCatalogue","$dateOnStoreCatalogue","$dateOnStorePim","$dateOnStoreRis","$lastUpdatePim","$lastUpdateCatalogue","$hasSizeInfo","$hasPrice","$hasStockCatalogue","$hasStockSnF","$hasStockShell","$dateFirstStock","$hasRestockingFlag","$sellerIdSnF","$pdpUrl","$issueType","$issueDescription","$assignmentGroup","$risRestrictedCountries | Out-File -filepath ($OutFileName) -append
                 }
             }
         } else {
