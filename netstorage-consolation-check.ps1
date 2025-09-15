@@ -1,5 +1,6 @@
 $timestamp = Get-Date -Format o | ForEach-Object { $_ -replace ":", "" } | ForEach-Object { $_ -replace "\.", "" } | ForEach-Object { $_ -replace "\+", "" }
 $fileName = ".\outputs\$timestamp-nsc-results.csv"
+$trackerFile = ".\outputs\$timestamp-nsc-progress.txt"
 
 Write-Output "OptionId,ColourWayId,Language,Status"  | Out-File -filepath ($fileName) -append
 
@@ -28,4 +29,6 @@ foreach($line in Get-Content .\inputs\asset-names.txt) {
     if ($statusCode -ne "200") {
         Write-Output "$optionId,$colourwayId,$language,$statusCode"  | Out-File -filepath ($fileName) -append
     }
+
+    Write-Output "$line" | Out-File -filepath ($trackerFile)
 }
