@@ -28,15 +28,15 @@ foreach ($row in $data) {
     $filterData = Get-Content $filterFileName
     foreach($id in $filterData) {
         # We cannot break early here as this may exclude rows where Options/Skus have been remapped by PIM
-        if ($filterBy -eq "option" -and $row.OptionId -eq $id) {
+        if ($filterBy.ToLower() -eq "option" -and $row.OptionId -eq $id) {
             Export-Csv $fileName -InputObject $row -Append
         }
 
-        if ($filterBy -eq "variant" -and $row.VariantId -eq $id) {
+        if ($filterBy.ToLower() -eq "variant" -and $row.VariantId -eq $id) {
             Export-Csv $fileName -InputObject $row -Append
         }
 
-        if ($filterBy -eq "sku" -and $row.RetailSkuId -eq $id) {
+        if ($filterBy.ToLower() -eq "sku" -and $row.RetailSkuId -eq $id) {
             Export-Csv $fileName -InputObject $row -Append
         }
     }
